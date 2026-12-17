@@ -1,0 +1,24 @@
+---
+- name: Configure disposable demo Linux hosts
+  hosts: demo
+  become: true
+  gather_facts: true
+  vars:
+    demo_execution_confirmed: false
+
+  pre_tasks:
+    - name: Refuse execution outside the explicit demo environment
+      ansible.builtin.assert:
+        that:
+          - demo_environment | default(false) | bool
+          - demo_execution_confirmed | bool
+          - "'prod' not in (inventory_hostname | lower)"
+          - "'prod' not in (group_names | join(',') | lower)"
+        fail_msg: >-
+          Refusing to run. Use only the disposable demo inventory and explicitly
+          set demo_execution_confirmed=true after reviewing the target hosts.
+
+  roles:
+    - common
+    - ssh_hardening
+    - monitoring

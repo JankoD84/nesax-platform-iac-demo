@@ -1,0 +1,20 @@
+---
+- name: Install the Prometheus node exporter
+  ansible.builtin.apt:
+    name: "{{ monitoring_node_exporter_package }}"
+    state: present
+
+- name: Configure the node exporter listener
+  ansible.builtin.template:
+    src: node_exporter.default.j2
+    dest: /etc/default/prometheus-node-exporter
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart node exporter
+
+- name: Enable and start the node exporter
+  ansible.builtin.service:
+    name: "{{ monitoring_node_exporter_service }}"
+    enabled: true
+    state: started

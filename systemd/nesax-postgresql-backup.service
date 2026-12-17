@@ -1,0 +1,22 @@
+[Unit]
+Description=Validate and publish the Nesax demo PostgreSQL backup
+Wants=network-online.target
+After=network-online.target postgresql.service
+ConditionFileIsExecutable=/opt/nesax-demo/scripts/backup_postgresql.sh
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+Environment=PGDATABASE=demo
+Environment=BACKUP_DIR=/var/lib/postgresql/backups
+Environment=RETENTION_DAYS=14
+ExecStart=/opt/nesax-demo/scripts/backup_postgresql.sh --verify-restore
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/postgresql/backups
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

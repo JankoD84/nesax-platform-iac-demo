@@ -1,0 +1,8 @@
+---
+common_packages:
+  - ca-certificates
+  - chrony
+  - curl
+  - htop
+  - tzdata
+common_timezone: Etc/UTC
