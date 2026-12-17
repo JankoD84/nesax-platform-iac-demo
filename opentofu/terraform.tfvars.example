@@ -1,0 +1,30 @@
+proxmox_node_name = "pve-demo"
+template_vm_id    = 9000
+datastore_id      = "local-lvm"
+network_bridge    = "vmbr0"
+network_vlan_id   = null
+
+cloud_init_username = "demo"
+ssh_public_keys = [
+  "ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY demo-placeholder",
+]
+qemu_agent_enabled = false
+
+vms = {
+  app01 = {
+    name         = "nesax-demo-app01"
+    vm_id        = 9101
+    cpu_cores    = 2
+    memory_mb    = 2048
+    ipv4_address = "dhcp"
+    tags         = ["app"]
+  }
+  app02 = {
+    name         = "nesax-demo-app02"
+    vm_id        = 9102
+    cpu_cores    = 2
+    memory_mb    = 2048
+    ipv4_address = "dhcp"
+    tags         = ["app"]
+  }
+}

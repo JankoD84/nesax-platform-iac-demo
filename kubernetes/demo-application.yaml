@@ -1,0 +1,88 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nesax-demo
+  labels:
+    app.kubernetes.io/part-of: nesax-iac-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: health-api
+  namespace: nesax-demo
+  labels:
+    app.kubernetes.io/name: health-api
+    app.kubernetes.io/part-of: nesax-iac-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: health-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: health-api
+        app.kubernetes.io/part-of: nesax-iac-demo
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: health-api
+          image: registry.example.invalid/demo/health-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: health-api
+  namespace: nesax-demo
+  labels:
+    app.kubernetes.io/name: health-api
+    app.kubernetes.io/part-of: nesax-iac-demo
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: health-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

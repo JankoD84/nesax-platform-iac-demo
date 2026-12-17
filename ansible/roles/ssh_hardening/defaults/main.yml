@@ -1,0 +1,8 @@
+---
+ssh_hardening_port: 22
+ssh_hardening_permit_root_login: prohibit-password
+ssh_hardening_password_authentication: "yes"
+ssh_hardening_max_auth_tries: 4
+ssh_hardening_login_grace_time: 30
+ssh_hardening_client_alive_interval: 300
+ssh_hardening_client_alive_count_max: 2
