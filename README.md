@@ -1,10 +1,8 @@
 # Nesax Platform IaC Demo
 
-A small infrastructure-automation portfolio project for a Platform Specialist (IaC) interview. It demonstrates declarative VM provisioning, configuration management, operational scripting, monitoring-friendly health checks, and validation-only CI.
+A small infrastructure-automation portfolio project focused on on-prem platform work. It demonstrates declarative VM provisioning, configuration management, operational scripting, monitoring-friendly health checks, and validation-only CI.
 
 **This is a learning project, not production infrastructure.** All inventory names are reserved `.invalid` names, the committed OpenTofu example uses DHCP, and the Kubernetes image is intentionally non-resolvable. No Proxmox, Ansible, Kubernetes, systemd, or backup deployment is performed by this repository's automation. OpenTofu `apply` is intentionally neither documented as a workflow nor executed.
-
-A Czech interview script and question bank are in [`docs/interview-demo.md`](docs/interview-demo.md).
 
 ## Architecture
 
@@ -38,7 +36,6 @@ python/healthcheck/       Dependency-free health-check package
 python/tests/             Mock-based pytest suite
 kubernetes/               Optional Namespace, Deployment, and Service example
 systemd/                  Optional backup service and timer
-docs/                     Czech interview demonstration guide
 .github/workflows/        Validation-only CI
 requirements-dev.txt      Pinned Python development tools
 pyproject.toml            pytest and Ruff configuration
@@ -342,7 +339,7 @@ Actions are pinned to full commit SHAs, Python tools and the provider are versio
 | Python checker | Ruff, 14 mocked unit tests, CLI behavior covered by tests | Distribution-specific service names and operational alert integration |
 | Kubernetes | YAML/static inspection only | API validation, image availability, probes, scheduling, Service connectivity |
 | systemd | Unit verification with a temporary script path; calendar parsing | Installation-path verification, sandbox compatibility, scheduled backup execution |
-| GitHub Actions | Workflow definition reviewed locally | Hosted-runner execution until the workflow is pushed in a separate explicit step |
+| GitHub Actions | actionlint and yamllint locally | Hosted-runner results are shown in the repository's Actions tab, not in this snapshot |
 
 ### Local verification snapshot (2026-12-17)
 
@@ -368,18 +365,9 @@ Actions are pinned to full commit SHAs, Python tools and the provider are versio
 
 Production hardening would additionally require remote state with locking, secret management, provider permission scoping, policy checks, Molecule integration tests, off-site immutable backups, restore drills, alert routing, and change-management controls.
 
-## Czech interview talking points
+## How AI was used
 
-- **Proč OpenTofu:** „Volím OpenTofu kvůli otevřenému ekosystému a kompatibilitě s Terraform jazykem. Provider i verze CI nástrojů fixuji, aby byla validace reprodukovatelná.“
-- **`for_each` versus `count`:** „Mapa s logickými klíči zabraňuje přečíslování resource adres při odebrání prostřední VM. Změna se tak týká jen správného prostředku.“
-- **Cloud-init template jako kontrakt:** „Šablona musí mít připravený cloud-init, disk a případně QEMU agenta. Agenta neschovávám za výchozí `true`, protože by provider mohl zbytečně čekat na IP adresu.“
-- **Bezpečné přihlašování:** „API token předávám proměnnou prostředí, ne do tfvars v Gitu. TLS ověření je zapnuté; chybný certifikát řeším certifikátem, ne vypnutím kontroly.“
-- **Idempotence v Ansible:** „Moduly `apt`, `template` a `service` hlásí změnu jen při reálném rozdílu. Restart služby spouštím handlerem pouze po změně konfigurace.“
-- **SSH bez lockoutu:** „Nejdřív ověřím klíč a sudo v druhé session, teprve potom vypnu heslo. V bezpečném demo defaultu ponechávám `prohibit-password` pro roota.“
-- **Záloha versus obnovitelná záloha:** „Samotný `pg_dump` nepostačuje. Před publikací kontroluji archiv a volitelně dělám restore do unikátní testovací databáze. Retence maže jen soubory jednoho prefixu.“
-- **Exit kódy pro monitoring:** „JSON je určené člověku i automatizaci. Stav warning je 1, critical 2 a technická chyba kontroly 3, aby šla oddělit nepřipravenost od skutečného critical stavu.“
-- **Prevence produkčního spuštění:** „Playbook necílí na `all`, vyžaduje demo inventory a samostatné potvrzení. CI neobsahuje žádné produkční credentials ani deployment job.“
-- **Co bych doplnil v produkci:** „Vzdálený state se zamykáním, secrets manager, Molecule testy, off-site immutable zálohy, pravidelné restore testy, alerting a postupné rollouty s code review.“
+An AI coding agent drafted the structure, implementation, documentation, and CI from my requirements and helped look up the pinned provider documentation. AI output was not treated as proof of correctness: every non-trivial change was checked with an independent tool (`tofu validate`, `ansible-lint`, ShellCheck, Ruff, pytest, yamllint, actionlint) or a disposable PostgreSQL container. Real failures found this way, such as a `docker exec` call without `-i` that silently dropped an SQL heredoc, were fixed and re-verified.
 
 ## Safety notes
 
